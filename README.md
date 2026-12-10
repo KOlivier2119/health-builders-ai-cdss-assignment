@@ -29,6 +29,12 @@ The service listens on `http://127.0.0.1:8000`. `GET /api/v1/health` is public; 
 
 The API contract is also served at `/openapi.json`. The database schema is in `cdss/schema.sql`.
 
+The request's `profile` selects a server-approved provider mapping: `chart_open` and `cheap` use recorded `model_a`; `encounter_save` and `accurate` use recorded `model_b`. The caller cannot choose an arbitrary model. To view the available mapping, call the authenticated `GET /api/v1/profiles`; to change it, send a different approved `profile` in `POST /api/v1/analyses`. The viewer has separate case, recorded-provider, and profile selectors. See [API implementation notes](api/IMPLEMENTATION_NOTES.md) for implemented routes and optional endpoints that are not mounted.
+
+## Database schema
+
+The committed SQLite schema is [`cdss/schema.sql`](cdss/schema.sql) (`requests` and `analyses` tables). The default runtime database, `cdss.sqlite3`, is generated locally and ignored by Git; it is not part of a clean checkout.
+
 ## Start the offline result viewer
 
 After installing requirements, start the panel view with one command:
@@ -44,6 +50,10 @@ Open `http://127.0.0.1:8001`. It reads `cases/` and `recorded_outputs/` locally;
 ```sh
 python -m pytest -q
 ```
+
+## Stage 10 clean-copy check
+
+I created a fresh clone plus the Stage 10 documentation patch, installed `requirements.txt` in a new Python 3.14 virtual environment, and ran the checks below. All **29 tests passed**. HTTPX ASGI transport returned API health `200`, analysis create `201`, and fetch `200`; the viewer returned `200` for CASE-01 with underlying source text and CASE-04 with the no-suggestion state. Uvicorn started successfully, but the environment denied the separate local TCP/HTTP request, so I did not verify access through a browser or external `curl`.
 
 ## File map
 
@@ -76,18 +86,34 @@ The recorded response sets are **live runs from 9 December 2026**: Qwen3 4B (loc
 
 ## Submission checklist
 
-- [ ] Source runs from a clean copy using `README.md`
-- [ ] `README.md` (install, run, switch provider/profile, tests)
-- [ ] Database schema
-- [ ] At least eight automated tests, including failure cases
-- [ ] Simple output view + `UI.md` (one command; panel-friendly)
-- [ ] `mapping.md`
-- [ ] `evaluation/expected_findings.md` (committed before running models)
-- [ ] `evaluation/results.md` + results table
-- [ ] `evaluation/pilot_decision.md`
-- [ ] `evaluation/clinician_rating_protocol.md`
-- [ ] `MEMO.md`
-- [ ] `DECISIONS.md`
-- [ ] `AI_USE.md`
-- [ ] Time log
-- [ ] No secrets in the repository
+- [x] Clean-clone dependency install, tests, API routes, and viewer routes (ASGI check; direct TCP request blocked by environment)
+- [x] `README.md` install, run, provider/profile, viewer, and test instructions
+- [x] SQLite database schema (`cdss/schema.sql`)
+- [x] Automated tests, including failure cases
+- [x] Simple output view + `UI.md`
+- [x] `mapping.md`
+- [x] `evaluation/expected_findings.md` committed before model-output review
+- [x] `evaluation/results.md` + recorded-results table
+- [ ] Part B2 open-weight run and measurements — **PENDING B2**
+- [ ] `evaluation/pilot_decision.md` — draft complete; cost estimates remain open
+- [x] `evaluation/clinician_rating_protocol.md`
+- [x] `MEMO.md`
+- [x] `DECISIONS.md`
+- [x] `AI_USE.md`
+- [ ] `TIME_LOG.md` — awaiting candidate-reported hours
+- [x] No secrets or database files in committed repository (checked in `COMPLIANCE.md`)
+- [x] OpenAPI implementation notes (`api/IMPLEMENTATION_NOTES.md`)
+
+See [COMPLIANCE.md](COMPLIANCE.md) for the complete item-by-item status of BRIEF.md Sections 4 and 6 and the evidence file for each item.
+
+## Unfinished items and known limits
+
+- **Part B2 is pending.** No Ollama `llama3.2:3b` inference was run; its outputs, quantisation, tokens/s, peak RAM/VRAM, valid-output rate, and resulting cost per 1,000 are not available. See [the separate B2 status report](evaluation/open_model_check.md). The recorded Part B results remain separate.
+- Site-specific hosting, integration/maintenance, and clinician-time costs have not been estimated. `evaluation/pilot_decision.md` leaves them open rather than inventing prices.
+- `TIME_LOG.md` awaits the candidate’s actual rough hours by part.
+- There has been no clinician review of the expected findings or the Codex-assisted recorded-output scoring. The n=10 results are descriptive and do not establish safety or generalization.
+- The safety checks use limited phrase/context heuristics. They can miss paraphrases and can make false matches; source-path existence does not establish that a claim is supported by the cited text.
+- The dedicated optional CDS Hooks discovery and `/cds-services/ai-cdss` HTTP endpoints are not mounted. The CDS Hooks input adapter and card renderer are present, and CDS Hooks input can be sent through the standard analysis endpoint.
+- The prototype has only used synthetic data. It is not approved for real-patient care; production privacy, retention, access control, deployment, latency, monitoring, and clinician workflow need site review.
+
+See [COMPLIANCE.md](COMPLIANCE.md) for the item-by-item status of BRIEF.md Sections 4 and 6, with evidence files.

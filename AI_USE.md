@@ -161,3 +161,11 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - Marked open-model dependent figures **PENDING B2**. No costs, clinical impact rates, or model measurements were invented. Part B recorded results and expected findings were not edited.
 - Added a pending-hours time-log placeholder; asked the candidate for rough hours by part. No hours have been entered or estimated.
 - Reviewed the requested one-page drafts for concise length and ran `git diff --check`; no code or test behavior changed in this documentation stage.
+
+## Stage: Stage 10 final audit
+
+- Audited each task and submission item in BRIEF.md Sections 4 and 6; recorded each status and evidence path in `COMPLIANCE.md`.
+- Added `api/IMPLEMENTATION_NOTES.md` to map the supplied OpenAPI paths to the FastAPI routes and disclose that optional CDS Hooks HTTP endpoints are not mounted. Updated `README.md` with install/profile/database-schema instructions, pending work, known limits, and the audit link.
+- Verified `cdss/schema.sql` is tracked and defines both `requests` and `analyses`. Checked current and historical tracked paths for database files and scanned commit changes for common credential/private-key patterns; none were found. The local ignored `cdss.sqlite3` is not tracked.
+- From a clean clone with the Stage 10 patch applied, installed requirements into a fresh Python 3.14 virtual environment; `pytest -q` passed all 29 tests. API and viewer routes passed HTTPX ASGI smoke checks (health 200, create 201, fetch 200; viewer CASE-01 and CASE-04 rendered 200).
+- Uvicorn started, but a separate local TCP request was blocked/refused by the environment. No browser-based HTTP result is claimed. No code, cases, recorded outputs, expected findings, or model results were changed.
