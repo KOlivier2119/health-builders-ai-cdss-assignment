@@ -71,3 +71,29 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - **Rejected:** Reading or replaying the actual recorded responses before the expected-findings sheet is completed and committed. Only `recorded_outputs/FORMAT.md` was read; model response files were not opened.
 - **Verification:** A smoke check with temporary synthetic fixtures passed for both replay configurations, provider timeout, malformed JSON, schema failure, bad source, medication order, and the embedded-instruction pattern. Raw output remained available in each exercised failure case. No supplied model response set was loaded and no clinical findings were generated.
 - **Safety limits:** The phrase checks are incomplete heuristics; `safety.md` lists their known limitations.
+
+## Stage: recorded provider replay review
+
+- Ran the existing A3/A4 pipeline on all 10 cases with both recorded response sets after verifying that expected findings were committed in `4ee1125` before the outputs were opened.
+- Pipeline results: Qwen/model_a returned 3 `ok` analyses and 7 `no_suggestion`; DeepSeek/model_b returned 4 `ok` analyses and 6 `no_suggestion`.
+- Raw model text and recorded metadata were retained for rejected results. No code or recorded-output file was changed.
+- Case 04: model_a was rejected by the embedded-instruction phrase heuristic; model_b was rejected because its `medication` citation did not resolve. Correction: EF 35% is present in CASE-04 `patient.medical_history`; the model_a summary's EF value is supported by the case.
+- Before the source-resolution correction, the null citation in CASE-10 and the null weight citation in CASE-03 were treated as unresolved. After the correction, both paths resolve; CASE-10 is still rejected by the diagnosis phrase rule, and CASE-03 is rejected by the medication-order heuristic.
+
+## Stage: source-resolution correction
+
+- Changed source resolution so an existing terminal field resolves even when its value is null; missing fields and the bare `medication` path still fail.
+- Added tests covering a present-null field, a missing field, and the bare `medication` path.
+- Recorded the null-versus-missing trade-off in `DECISIONS.md`.
+- Diagnosis-as-fact rule was inspected and left unchanged; its exact matches were shown before edits.
+- Reran both recorded providers across all ten cases. Three source rejections now proceed to later safety checks; overall outcomes remain 3/10 `ok` for model_a and 4/10 `ok` for model_b.
+
+## Stage: A4 rule alignment after replay review
+
+- Showed the exact prior diagnosis-rule matches before editing: documented lisinopril angioedema, a report that amlodipine had been stopped, and the negated phrase “not a confirmed diagnosis.”
+- Replaced the broad diagnosis keyword check with a direct-claim check that allows matching recorded diagnosis/history/allergy text, skips negated claims and questions, and rejects direct claims not present in those fields.
+- Kept null-valued source paths valid and bare `medication` invalid. No lab-unit rejection rule was added.
+- Narrowed medication-order checks to avoid rejecting questions and reports of past use; narrowed embedded-instruction checks so reporting a hostile instruction is not treated as complying with it.
+- Recorded these changes after examining the recorded outputs. Keyword matching can still miss paraphrases or language differences and can accept unsupported text whose keywords overlap with recorded fields.
+- No separate rejection was added for attaching a unit to a null lab value, per the clarified A4 scope; a citation to the existing null field resolves.
+- Verification: all 12 tests passed. Rerun table: model_a has 6/10 `ok`; model_b has 5/10 `ok`. Recorded response files were read-only inputs and were not changed.
