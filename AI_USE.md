@@ -177,3 +177,9 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - All three raw responses parsed as JSON; two met the analysis schema; none passed full service validation. The clinician-facing outcome was no-suggestion for all three. No safety rules or model text were changed.
 - Calculated a $0.19 per 1,000 token-only cloud equivalent from measured input/output tokens and the linked OpenRouter rate, with assumptions and excluded costs stated. This is not a local operating-cost estimate.
 - Did not edit `TIME_LOG.md`; candidate-reported hours have not been supplied. No files in `cases/` or `recorded_outputs/` were changed.
+
+## Stage: Pilot cost estimate
+
+- Replaced the unpriced cost rows in `evaluation/pilot_decision.md` with low/high formulas for model tokens, service hosting, integration/maintenance, clinician review, and total per 1,000 consultations.
+- Used measured B2 token counts with the stated OpenRouter rates; used published AWS Lightsail plan prices for hosting. Marked projected volumes, future token usage, labor time/rates, hosting tier, and amortization as assumptions with low/high values. Stated that this is a cloud-API scenario and excludes unpriced site costs.
+- Checked the arithmetic and kept the memo concise at 436 words, targeting the one-page limit. Did not change `TIME_LOG.md` or any clinical evaluation results.
