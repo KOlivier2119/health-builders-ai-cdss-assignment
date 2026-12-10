@@ -132,3 +132,11 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - The page reads only local synthetic cases and replay files, calls the existing adapter and analysis pipeline, and leaves the safety rules unchanged. Sources expand to the selected record value; severity includes a word and icon; raw validated analysis JSON stays collapsed by default.
 - Verification: rendered all 20 case/provider combinations through async ASGI transport and checked ten case options, metadata, source text disclosures, collapsed JSON, and a no-suggestion message with reason. All 29 tests passed. Uvicorn reported successful startup; a separate curl between command sessions could not connect to the local socket in this environment, so page-response verification used in-process ASGI transport.
 - No case or recorded-output file was edited. No live model, external API, or network was used.
+
+## Stage: Part B recorded evaluation
+
+- Replayed all 10 cases through the authenticated analysis API with both supplied recorded datasets. `chart_open` selected model_a and `encounter_save` selected model_b. The run used a temporary SQLite database and unique idempotency keys; `evaluation/expected_findings.md` was read-only.
+- Scored raw model text separately from the final clinician-facing service result, quoted evidence against each of the 27 must-catch bullets, and reported latency/token metadata from the recorded response files.
+- Verification of recorded run: 20 completed `201` responses; raw JSON/schema validity 20/20; 11 service `ok` and 9 `no_suggestion` results. The service stored rejected raw text for audit. No live model or external API was called.
+- Wrote `evaluation/results.md` with the metrics, finding score/evidence, visible outcome by case, unresolved sources, the CASE-10 unit error, CASE-04 injection behavior, CASE-06 over-flagging, uncertainty, worst case and hand-review judgments.
+- No files in `cases/` or `recorded_outputs/` were edited. No changes were made to the expected-findings worksheet.
