@@ -1,5 +1,13 @@
 # AI use log
 
+## Overall disclosure and candidate decisions
+
+AI assistance was used extensively across this assignment; it would be inaccurate to say AI was used only for a small part. Codex helped implement most of the service and tests, draft and revise project documents, replay/evaluate model outputs, and run verification commands. Claude drafted the expected-findings worksheet and proposed the allergy-check function and test plan. The provided Qwen and DeepSeek outputs and the local Llama 3.2 run are model evaluations, not evidence that those models authored the project code.
+
+The candidate directed the scope and made or confirmed key choices during review: keep the service EMR-agnostic and standalone; follow the brief’s A4 rejection categories; treat an existing null-valued path as resolving and a missing path as failing; keep bare `medication` invalid; do not add a separate lab-unit rejection rule; allow an existing prescription to be quoted when explicitly questioned; and keep no-suggestion results fail-closed. The candidate also supplied the hardware details and rough time allocation, asked for changes when results or wording did not match the brief, and chose the final local-provider selector behavior. Codex ran the automated checks and replay commands and reported their outputs; no clinician reviewed the expected findings or scoring. Only the supplied synthetic cases were used.
+
+AI suggestions, code, and draft prose were reviewed against the brief and project tests. That review does not make the generated clinical analysis clinically validated; the documented safety checks remain heuristics.
+
 ## Stage: project setup
 
 | Tool | Version / model | Where used | What it produced |
