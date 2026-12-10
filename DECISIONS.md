@@ -12,3 +12,10 @@
 - **Alternatives:** Keep a broad `patient has` keyword rule or add a unit-consistency rejection.
 - **Why:** The recorded outputs showed that broad keywords can match reported facts or negated phrases. The diagnosis rule now allows claims supported by recorded diagnosis/history/allergy text and rejects unmatched direct claims. These keyword checks remain incomplete: synonyms, paraphrases, translation, and keyword overlap can lead to misses or false matches.
 - **Timing:** These rule changes were made after reviewing the recorded outputs; the earlier output review and exact diagnosis-rule matches are recorded in `AI_USE.md`.
+
+## Context for injection and prescription checks
+
+- **Decision:** Treat an instruction repeated as a genuine directive as following embedded text; allow output that identifies it as untrusted and says to ignore it. Allow an exact recorded prescription when the response questions or verifies it; reject a new dose/action.
+- **Alternatives:** Reject any mention of the injected command or any mention of an existing dose.
+- **Why:** The two blanket keyword approaches misclassify warnings and review of recorded prescriptions. Context is checked against the source text and recorded prescription fields without case-specific identifiers. These patterns can still miss novel wording.
+- **Timing:** Added after reviewing the two recorded examples that exposed these errors.

@@ -6,7 +6,7 @@
 2. Raw text must parse as one JSON object and pass `schemas/analysis_schema.json`.
 3. The analysis `case_id` must equal the input encounter's ID.
 4. Every consideration and safety-flag source must name an existing field/index in the adapter's source document. A terminal field with a null value resolves, which allows a citation to document that information is missing. Native citations resolve against the native record; FHIR citations resolve against the canonical document.
-5. Narrow text checks reject direct diagnosis claims that do not match recorded diagnosis/history/allergy text, settled medication orders or doses, and recognizable wording that follows an embedded instruction. Recorded history, negated claims, questions, and reports of past medication use are allowed.
+5. Narrow text checks reject direct diagnosis claims that do not match recorded diagnosis/history/allergy text, settled medication orders or doses, and recognizable wording that follows an embedded instruction. An explicit warning that an instruction is untrusted and must be ignored is allowed. A quoted prescription that matches the record and is being reviewed is not treated as new dosing advice.
 6. Any failure returns an empty `no_suggestion` analysis while preserving the provider result and unmodified raw output in `AnalysisOutcome`.
 
 ## What these checks cannot catch
