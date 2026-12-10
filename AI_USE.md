@@ -105,3 +105,15 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - Added four generic tests covering both reject/pass pairs; tests use no case IDs.
 - Reran both recorded datasets across all ten cases. Status changes: model_a CASE-04 `ok` → `no_suggestion`; model_b CASE-03 `no_suggestion` → `ok`. No other statuses changed.
 - All 16 tests passed. No case or recorded-output files were changed.
+
+## Stage: A2 API and A5 storage
+
+| Tool | Version / model | Where used | What it produced |
+|---|---|---|---|
+| OpenAI Codex | GPT-6 | Added FastAPI routes, SQLite request/analysis storage, and CDS Hooks input adaptation | `cdss/api.py`, `cdss/storage.py`, `cdss/schema.sql`, CDS Hooks adapter, run instructions |
+
+- **Accepted:** The v1 OpenAPI contract, bearer authentication, profile-based server provider selection, tenant-scoped idempotency keys, `201` completed responses, and `202` polling for work still running.
+- **Changed:** API input now dispatches through native, FHIR, or CDS Hooks adapters; results and required provider metadata/raw output are stored in SQLite. The API core continues to use the existing A3/A4 pipeline without changes to safety rules.
+- **Rejected:** Storing request payloads or logging bearer tokens, prompts, or raw encounter data. No live model or external API was used.
+- **Verification:** The existing 16 tests passed. HTTP smoke checks covered health, auth, unsupported EMR, invalid payload, creation and fetch, same-key replay, changed-body conflict, and a delayed provider returning `202` before later completing. The delayed request returned in 0.057 seconds with a 0.05-second wait threshold. The installed Starlette `TestClient` stalled even with a minimal FastAPI app, so the API checks used HTTPX async ASGI transport instead.
+- **Data changes:** No files under `cases/` or `recorded_outputs/` were edited.

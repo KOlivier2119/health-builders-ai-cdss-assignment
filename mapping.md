@@ -39,6 +39,10 @@ FHIR citations resolve against the normalized canonical encounter in `AdaptedEnc
 
 The provided FHIR Bundle has no `case_id`. The adapter accepts a caller-supplied `case_id` argument and otherwise leaves it `null`; it does not manufacture a fixture identifier from the patient or encounter ID. The API layer must supply an identifier or report the missing required analysis identifier.
 
+## CDS Hooks input
+
+`cdss.adapters.cds_hooks.adapt_cds_hooks` accepts a `patient-view` request, collects the FHIR resources in its `prefetch` values (including Bundle entries), and delegates conversion to the FHIR adapter. Supply `metadata.case_id` in the API request because the example context contains an EMR patient and encounter ID, not a synthetic case ID. Unsupported hooks and incomplete prefetch data fail input validation.
+
 ## Output renderings
 
 - `render_native` serializes the validated `Analysis` model into the native analysis object described by `schemas/analysis_schema.json`.
