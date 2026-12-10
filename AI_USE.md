@@ -153,3 +153,11 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - Added `evaluation/open_model_check.md` documenting the blocked state, the host facts observed, an attributable cloud token rate, and why generation, validation, performance, cost, and clinical-finding results cannot be reported. No values or output text were invented.
 - `evaluation/results.md` and `evaluation/expected_findings.md` were left unchanged; Part B2 is recorded separately.
 - No case or recorded-output file was changed.
+
+## Stage: Stage 9 pilot, rating, and safety memos
+
+- Drafted `evaluation/pilot_decision.md`, `evaluation/clinician_rating_protocol.md`, and `MEMO.md` from the supplied templates and BRIEF.md B3, B4, Part C, and submission requirements.
+- Reworked `DECISIONS.md` to eight entries covering provider choice, EMR boundary, validation/safety, storage, API profiles, evaluation, real-patient gates, and unfinished B2.
+- Marked open-model dependent figures **PENDING B2**. No costs, clinical impact rates, or model measurements were invented. Part B recorded results and expected findings were not edited.
+- Added a pending-hours time-log placeholder; asked the candidate for rough hours by part. No hours have been entered or estimated.
+- Reviewed the requested one-page drafts for concise length and ran `git diff --check`; no code or test behavior changed in this documentation stage.

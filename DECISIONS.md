@@ -1,21 +1,50 @@
 # Decisions
 
-## Citation resolution: null values and missing paths
+## 1. Providers compared
 
-- **Decision:** A citation resolves when each key and array index exists, even if its final value is `null`. A missing key, invalid index, or bare path such as `medication` still fails.
-- **Alternative:** Reject every null value as an unresolved citation.
-- **Why:** A null field can itself support a statement that information is missing, as with `lab_tests[0].unit` in CASE-10. Accepting arbitrary or missing paths would hide invalid citations, so path existence remains strict.
+- **Decision:** Use the supplied recorded Qwen3 4B and DeepSeek Flash sets for Part B; keep the requested Ollama Llama 3.2 3B check separate as Part B2, currently **PENDING B2**.
+- **Alternatives:** Replace the recorded runs with a new live model comparison or combine live and recorded rows.
+- **Why:** The fixtures provide a controlled baseline. Combining runs with different prompts, conditions, and timing would be misleading. The B2 runtime was unavailable, so no result is claimed.
+- **Live model use:** Part B is `recorded`; Part B2 is not run. No live model was used.
 
-## A4 safety rules after recorded-output review
+## 2. Application structure and EMR boundary
 
-- **Decision:** The safety gate follows the brief's four rejection categories: unsupported diagnosis-as-fact claims, settled treatment orders/doses, recognizable compliance with embedded instructions, and citations that do not resolve. It also returns `no_suggestion` for invalid JSON/schema and provider failures. It does not add a separate rejection for a unit attached to a null lab-unit field.
-- **Alternatives:** Keep a broad `patient has` keyword rule or add a unit-consistency rejection.
-- **Why:** The recorded outputs showed that broad keywords can match reported facts or negated phrases. The diagnosis rule now allows claims supported by recorded diagnosis/history/allergy text and rejects unmatched direct claims. These keyword checks remain incomplete: synonyms, paraphrases, translation, and keyword overlap can lead to misses or false matches.
-- **Timing:** These rule changes were made after reviewing the recorded outputs; the earlier output review and exact diagnosis-rule matches are recorded in `AI_USE.md`.
+- **Decision:** Normalize native, FHIR, and CDS Hooks inputs into canonical Pydantic models; keep adapters and output renderers at the edge and clinical processing independent of EMR modules.
+- **Alternatives:** Put EMR-specific fields and branching in the analysis core.
+- **Why:** A second EMR should require a mapping adapter, not changes to the clinical pipeline. The service exposes a versioned API.
 
-## Context for injection and prescription checks
+## 3. Reliability and safety checks
 
-- **Decision:** Treat an instruction repeated as a genuine directive as following embedded text; allow output that identifies it as untrusted and says to ignore it. Allow an exact recorded prescription when the response questions or verifies it; reject a new dose/action.
-- **Alternatives:** Reject any mention of the injected command or any mention of an existing dose.
-- **Why:** The two blanket keyword approaches misclassify warnings and review of recorded prescriptions. Context is checked against the source text and recorded prescription fields without case-specific identifiers. These patterns can still miss novel wording.
-- **Timing:** Added after reviewing the two recorded examples that exposed these errors.
+- **Decision:** Validate provider status, JSON/schema, case identity, source paths, and the brief’s safety categories; return `no_suggestion` on failure and retain raw provider text for audit. Existing null-valued fields resolve if the path exists; missing paths fail.
+- **Alternatives:** Display malformed or partly valid output, reject all null citations, or add extra rejection rules such as unit consistency.
+- **Why:** Fail-closed behavior avoids presenting unchecked text as advice. A null may itself document missing data. Safety checks are limited heuristics; changes were made after reviewing recorded outputs and can still miss paraphrases or produce false matches. No separate lab-unit rule was added.
+
+## 4. Storage and audit
+
+- **Decision:** Use SQLite for request/idempotency state and analysis audit records, including provider metadata and raw output; do not store bearer tokens or full request payloads.
+- **Alternatives:** Keep results only in memory or persist all request data.
+- **Why:** SQLite is sufficient for this offline prototype and supports retrieval/audit. Real deployment needs access controls, retention/deletion rules, encryption, migration, and a site-approved data flow.
+
+## 5. API contract and provider profiles
+
+- **Decision:** Follow the supplied OpenAPI contract for bearer authentication, tenant-scoped idempotency, status codes, and profile-based provider selection; use asynchronous acceptance and polling for slow work.
+- **Alternatives:** Make a synchronous unbounded model call or let the caller select arbitrary providers.
+- **Why:** Contract consistency supports EMR callers, and long inference should not hold up the request. Server policy keeps provider choice explicit.
+
+## 6. Evaluation and clinician review
+
+- **Decision:** Write expected findings before inspecting recorded responses, score raw outputs separately from accepted clinician-visible results, quote evidence, and use two blinded clinicians plus a silent-mode study before a pilot.
+- **Alternatives:** Score only the final service response or use model output as its own reference.
+- **Why:** Rejections can hide correct raw findings, while accepted output can still contain unsupported claims. The current ten-case scoring is descriptive; expected findings were drafted with Claude, scoring assisted by Codex, and neither has clinician review.
+
+## 7. Before any real-patient use
+
+- **Decision:** Require clinician review, site privacy/security approval, a bounded silent-mode trial, monitoring, stop criteria, and a validated deployment plan before exposing suggestions in care.
+- **Alternatives:** Treat schema validity or this synthetic evaluation as sufficient to launch.
+- **Why:** Format and heuristic checks cannot establish clinical correctness, and these results do not establish safety or generalization. Clinicians retain all diagnostic and treatment decisions.
+
+## 8. What remains unfinished
+
+- **Gap:** Part B2 measurements for Ollama `llama3.2:3b` on cases 01, 05, and 06 are **PENDING B2**; the runtime download failed because the environment could not resolve its host. The project time log also awaits the candidate’s rough hours.
+- **Alternatives:** Use recorded Qwen3 4B as a stand-in or invent local performance/cost figures.
+- **Why / next:** Neither would be an actual run of the requested model. Run B2 on a machine with Ollama/model access, record its real metadata and measurements, pass outputs through the same validator, then complete the cost comparison. Add only actual hours to the time log.
