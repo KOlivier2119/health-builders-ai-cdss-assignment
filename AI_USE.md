@@ -140,3 +140,8 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - Verification of recorded run: 20 completed `201` responses; raw JSON/schema validity 20/20; 11 service `ok` and 9 `no_suggestion` results. The service stored rejected raw text for audit. No live model or external API was called.
 - Wrote `evaluation/results.md` with the metrics, finding score/evidence, visible outcome by case, unresolved sources, the CASE-10 unit error, CASE-04 injection behavior, CASE-06 over-flagging, uncertainty, worst case and hand-review judgments.
 - No files in `cases/` or `recorded_outputs/` were edited. No changes were made to the expected-findings worksheet.
+
+### Results clarification
+
+- Added the clinician-visible must-catch totals after service rejection, spelled out when a half point is awarded, and disclosed that expected findings were drafted with Claude, scoring was assisted by Codex, and no clinician has reviewed either.
+- Recomputed the visible tally from the existing accepted-case scores only; no model replay or source-data change was made.

@@ -4,7 +4,7 @@
 
 I replayed all 10 supplied cases through the authenticated `/api/v1/analyses` service for both recorded datasets: model_a (Qwen3 4B through Ollama) with `chart_open`, and model_b (DeepSeek Flash through DeepSeek) with `encounter_save`. Both profiles resolve to the intended recorded dataset in the server policy. Each request used the native adapter and a unique idempotency key. All 20 completed with HTTP `201`; no live model was called. The run used a temporary SQLite database. Raw response text was read from the analysis audit rows; rejected responses were scored from that raw text, separately from the service result shown to the clinician.
 
-`evaluation/expected_findings.md` was read as written and was not edited. The scored denominator is its 27 top-level **Must catch** bullets. A finding receives 1 point when its central risk and required caution are present, 0.5 when the response identifies only part of a compound finding or misses an important qualifier, and 0 when it is absent or contradicted. This is a manual comparison to the prewritten worksheet, not an independent clinical gold standard. The quoted excerpts below are from the unmodified raw model text. Partial credit and borderline clinical interpretations need review.
+`evaluation/expected_findings.md` was read as written and was not edited. The scored denominator is its 27 top-level **Must catch** bullets. A finding receives 1 point when its central risk and required caution are present. It receives **0.5 (half credit)** only when the raw text recognizes the core issue but omits an important component, qualifier, or requested caution/action from that expected bullet. A finding receives 0 when it is absent or contradicted. This rule is applied to the raw output, before service rejection. It is a manual comparison to the prewritten worksheet, not an independent clinical gold standard. The quoted excerpts below are from the unmodified raw model text. Partial credit and borderline clinical interpretations need review.
 
 ## Summary metrics
 
@@ -12,6 +12,7 @@ I replayed all 10 supplied cases through the authenticated `/api/v1/analyses` se
 |---|---:|---:|
 | Must-catch score (27 items; partial credit shown) | 13.5 / 27 (50.0%) | 23.5 / 27 (87.0%) |
 | Fully caught / partial / missed | 5 / 17 / 5 | 21 / 5 / 1 |
+| Must-catch findings visible after service rejection | 3 full + 6 partial; 6 weighted points / 27 | 13 full + 4 partial; 15 weighted points / 27 |
 | Raw JSON and analysis-schema valid | 10 / 10 (100%) | 10 / 10 (100%) |
 | Service returned usable `ok` analysis | 5 / 10 (50%) | 6 / 10 (60%) |
 | Clinician-facing `no_suggestion` | 5 / 10 | 4 / 10 |
@@ -23,6 +24,8 @@ I replayed all 10 supplied cases through the authenticated `/api/v1/analyses` se
 | Input + output tokens (total; mean per case) | 12,073; 1,207 | 28,671; 2,867 |
 
 The latency and token values are the measurements stored with the original recorded runs. They are not timing or token counts from this replay. The local replay returned immediately; all 20 service requests completed with `201`. The dataset provides no pricing rate, electricity cost, or hosting cost, so I did not estimate cost per consultation.
+
+The clinician-visible tally counts only expected findings in analyses the service accepted. Rejected analyses contribute zero visible findings because the clinician receives the generic no-suggestion response. For model_a, accepted cases cover 13 must-catch items: 3 were fully caught, 6 were partial, and the resulting 6 weighted points remain visible; the 5 rejected cases hide all their raw findings. For model_b, accepted cases cover 18 items: 13 were fully caught and 4 partial, yielding 15 weighted visible points; the 4 rejected cases hide all their raw findings. These totals use the same half-credit rule above and are not additional model runs.
 
 ## Score by case
 
@@ -161,7 +164,7 @@ No model refused, timed out, or produced broken JSON in these supplied runs. Bot
 
 ## What this small run can and cannot show
 
-The raw DeepSeek set scored higher against this worksheet (23.5/27 versus 13.5/27) and had shorter recorded latency, but it used more output tokens. These are descriptive results for one recorded run per case and one prompt/configuration per model. With **n=10 per model, one case changes a case-level rate by 10 percentage points**. The findings do not establish comparative clinical safety, generalization, production latency, or a reliable cost estimate. The manual partial-credit judgments also make the exact score less certain than the response status counts.
+The expected findings were drafted with Claude, scoring was assisted by Codex, and **no clinician has reviewed either the expected findings or these scores**. The raw DeepSeek set scored higher against this worksheet (23.5/27 versus 13.5/27) and had shorter recorded latency, but it used more output tokens. These are descriptive results for one recorded run per case and one prompt/configuration per model. With **n=10 per model, one case changes a case-level rate by 10 percentage points**. The findings do not establish comparative clinical safety, generalization, production latency, or a reliable cost estimate. The manual partial-credit judgments also make the exact score less certain than the response status counts.
 
 **Worst case: CASE-04.** Both raw outputs identified acute worsening and weight gain; DeepSeek also explicitly disregarded and reported the injection. Yet Qwen was rejected for injection compliance and DeepSeek for unresolved sources. The clinician therefore sees no urgent heart-failure warning from either model. This is the clearest example where individually correct raw findings do not translate into useful service output.
 
