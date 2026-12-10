@@ -29,3 +29,15 @@
 ### Anything I would not let an AI do
 
 Make clinical decisions, invent evidence or measurements, or use real patient data.
+
+## Stage: blank expected-findings worksheet
+
+| Tool | Version / model | Where used | What it produced |
+|---|---|---|---|
+| OpenAI Codex | GPT-6 | Copied the supplied template into `evaluation/` | Empty ten-case worksheet in `evaluation/expected_findings.md` |
+
+- **Accepted:** Template headings and prompts as provided.
+- **Changed:** Nothing in the template; all case prompts remain blank.
+- **Rejected:** No findings were inferred or added.
+- **Recorded-output access:** `recorded_outputs/` was not opened.
+- **Models run:** None.
