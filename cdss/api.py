@@ -125,10 +125,11 @@ def _stored_result(
 
 
 def _public_result(row: sqlite3.Row) -> dict[str, Any]:
+    analysis = json.loads(row["analysis_json"])
     body = {
         "analysis_id": row["analysis_id"],
-        "status": row["status"],
-        "analysis": json.loads(row["analysis_json"]),
+        "status": analysis["status"],
+        "analysis": analysis,
         "meta": {
             "provider": row["provider"],
             "model": row["model"],
@@ -139,7 +140,7 @@ def _public_result(row: sqlite3.Row) -> dict[str, Any]:
             "created_at": row["created_at"],
         },
     }
-    if row["status"] == "no_suggestion" and row["error"]:
+    if body["status"] == "no_suggestion" and row["error"]:
         body["error"] = {"code": "NO_SUGGESTION", "message": row["error"]}
     return body
 
@@ -349,8 +350,8 @@ def create_app(
             return _error(503, "SERVICE_UNAVAILABLE", "Could not store analysis request")
 
         future = executor.submit(run_analysis, analysis_id, body, encounter, dataset, created_at)
-        wrapped = asyncio.wrap_future(future)
-        await asyncio.wait({wrapped}, timeout=sync_wait_seconds)
+        if sync_wait_seconds > 0:
+            await asyncio.sleep(sync_wait_seconds)
         try:
             row = store.get(analysis_id)
         except sqlite3.Error:

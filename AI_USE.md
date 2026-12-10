@@ -117,3 +117,11 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - **Rejected:** Storing request payloads or logging bearer tokens, prompts, or raw encounter data. No live model or external API was used.
 - **Verification:** The existing 16 tests passed. HTTP smoke checks covered health, auth, unsupported EMR, invalid payload, creation and fetch, same-key replay, changed-body conflict, and a delayed provider returning `202` before later completing. The delayed request returned in 0.057 seconds with a 0.05-second wait threshold. The installed Starlette `TestClient` stalled even with a minimal FastAPI app, so the API checks used HTTPX async ASGI transport instead.
 - **Data changes:** No files under `cases/` or `recorded_outputs/` were edited.
+
+## Stage: A6 automated tests
+
+- Added async ASGI API tests using HTTPX, so tests do not depend on the stalled Starlette `TestClient` bridge and do not need a live server, model, key, or network.
+- Pinned the test dependencies used here: `httpx==0.29.0` and `pytest==8.4.2`.
+- Scenario coverage: `test_valid_native_case_returns_ok_201`; `test_valid_fhir_case_returns_ok`; `test_invalid_native_payload_returns_422`; `test_malformed_model_json_becomes_no_suggestion`; `test_provider_timeout_becomes_no_suggestion`; `test_missing_or_invalid_auth_returns_401`; `test_idempotency_replay_returns_same_analysis_without_duplicate`; `test_reused_idempotency_key_with_changed_body_returns_409`; `test_unresolvable_model_source_becomes_no_suggestion`; and `test_unknown_emr_or_profile_returns_400`.
+- `test_analysis_still_running_returns_202_then_completes` verifies async acceptance and polling. The auth and unknown-value cases are parameterized to cover both missing/invalid credentials and unknown EMR/profile values.
+- Verification: all 29 tests passed. No live provider, external API, or network was used.
