@@ -145,3 +145,11 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 
 - Added the clinician-visible must-catch totals after service rejection, spelled out when a half point is awarded, and disclosed that expected findings were drafted with Claude, scoring was assisted by Codex, and no clinician has reviewed either.
 - Recomputed the visible tally from the existing accepted-case scores only; no model replay or source-data change was made.
+
+## Stage: Part B2 open-weight check (blocked)
+
+- Tried to run `llama3.2:3b` locally using Ollama on CASE-01, CASE-05, and CASE-06 through the existing A4 validation path.
+- Ollama was absent and no local server/model was available. An approved download of the official runtime failed because the environment could not resolve `github.com`; no inference happened.
+- Added `evaluation/open_model_check.md` documenting the blocked state, the host facts observed, an attributable cloud token rate, and why generation, validation, performance, cost, and clinical-finding results cannot be reported. No values or output text were invented.
+- `evaluation/results.md` and `evaluation/expected_findings.md` were left unchanged; Part B2 is recorded separately.
+- No case or recorded-output file was changed.
