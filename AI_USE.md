@@ -41,3 +41,19 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - **Rejected:** No findings were inferred or added.
 - **Recorded-output access:** `recorded_outputs/` was not opened.
 - **Models run:** None.
+
+## Stage: Part A1 adapters
+
+| Tool | Version / model | Where used | What it produced |
+|---|---|---|---|
+| OpenAI Codex | GPT-6 | Designed and implemented the canonical model, input adapters, output renderers and mapping notes | `cdss/`, `mapping.md`, and the Pydantic dependency entry |
+
+### What I accepted, changed or rejected
+
+- **Accepted:** The supplied case schema, FHIR example resource shapes, analysis schema, and CDS Hooks card shape.
+- **Changed:** Native and FHIR inputs are normalized into shared EMR-independent models; FHIR source paths use the canonical source document.
+- **Rejected:** Inferring a `case_id` from FHIR patient or encounter identifiers, converting unknown units, and generating CDS Hooks order actions.
+- **Recorded-output access:** `recorded_outputs/` was not opened.
+- **Models run:** None; this stage implements adapters and renderers only.
+- **Verification:** Installed the listed project dependencies in ignored `.venv`; ran a smoke check with the supplied native and FHIR request examples; validated the native analysis rendering against its JSON Schema; checked CDS Hooks severity/source output and the empty no-suggestion rendering. No clinical results or measurements were generated.
+- **Network access:** Dependency installation required approved network access after the sandbox could not resolve the package index.
