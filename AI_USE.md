@@ -125,3 +125,10 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - Scenario coverage: `test_valid_native_case_returns_ok_201`; `test_valid_fhir_case_returns_ok`; `test_invalid_native_payload_returns_422`; `test_malformed_model_json_becomes_no_suggestion`; `test_provider_timeout_becomes_no_suggestion`; `test_missing_or_invalid_auth_returns_401`; `test_idempotency_replay_returns_same_analysis_without_duplicate`; `test_reused_idempotency_key_with_changed_body_returns_409`; `test_unresolvable_model_source_becomes_no_suggestion`; and `test_unknown_emr_or_profile_returns_400`.
 - `test_analysis_still_running_returns_202_then_completes` verifies async acceptance and polling. The auth and unknown-value cases are parameterized to cover both missing/invalid credentials and unknown EMR/profile values.
 - Verification: all 29 tests passed. No live provider, external API, or network was used.
+
+## Stage: A7 result viewer
+
+- Added an offline FastAPI page in `cdss/viewer.py`, usage and acceptance notes in `UI.md`, and a one-command viewer launch in `README.md`.
+- The page reads only local synthetic cases and replay files, calls the existing adapter and analysis pipeline, and leaves the safety rules unchanged. Sources expand to the selected record value; severity includes a word and icon; raw validated analysis JSON stays collapsed by default.
+- Verification: rendered all 20 case/provider combinations through async ASGI transport and checked ten case options, metadata, source text disclosures, collapsed JSON, and a no-suggestion message with reason. All 29 tests passed. Uvicorn reported successful startup; a separate curl between command sessions could not connect to the local socket in this environment, so page-response verification used in-process ASGI transport.
+- No case or recorded-output file was edited. No live model, external API, or network was used.

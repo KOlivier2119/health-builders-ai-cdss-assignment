@@ -29,6 +29,22 @@ The service listens on `http://127.0.0.1:8000`. `GET /api/v1/health` is public; 
 
 The API contract is also served at `/openapi.json`. The database schema is in `cdss/schema.sql`.
 
+## Start the offline result viewer
+
+After installing requirements, start the panel view with one command:
+
+```sh
+uvicorn cdss.viewer:app --host 127.0.0.1 --port 8001
+```
+
+Open `http://127.0.0.1:8001`. It reads `cases/` and `recorded_outputs/` locally; it does not need an API token or network access. Select a case, recorded provider, and profile, then expand a source chip to see the corresponding native record text. The raw analysis JSON is collapsed by default. See [UI.md](UI.md) for the two-minute walkthrough and known limits.
+
+## Run tests
+
+```sh
+python -m pytest -q
+```
+
 ## File map
 
 | Path | What it is |
