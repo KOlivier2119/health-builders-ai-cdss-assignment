@@ -57,3 +57,17 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - **Models run:** None; this stage implements adapters and renderers only.
 - **Verification:** Installed the listed project dependencies in ignored `.venv`; ran a smoke check with the supplied native and FHIR request examples; validated the native analysis rendering against its JSON Schema; checked CDS Hooks severity/source output and the empty no-suggestion rendering. No clinical results or measurements were generated.
 - **Network access:** Dependency installation required approved network access after the sandbox could not resolve the package index.
+
+## Stage: Parts A3 and A4 replay and safety
+
+| Tool | Version / model | Where used | What it produced |
+|---|---|---|---|
+| OpenAI Codex | GPT-6 | Implemented the replay provider interface, schema/source checks and safety guard | `cdss/providers/`, `cdss/analysis.py`, `cdss/safety.py`, and `safety.md` |
+
+### What I accepted, changed or rejected
+
+- **Accepted:** The documented replay metadata and the requirement to preserve the exact `raw_text`.
+- **Changed:** Provider, parse, schema, case-ID, citation, and heuristic safety failures all return an empty `no_suggestion` analysis while retaining any available provider metadata and raw output.
+- **Rejected:** Reading or replaying the actual recorded responses before the expected-findings sheet is completed and committed. Only `recorded_outputs/FORMAT.md` was read; model response files were not opened.
+- **Verification:** A smoke check with temporary synthetic fixtures passed for both replay configurations, provider timeout, malformed JSON, schema failure, bad source, medication order, and the embedded-instruction pattern. Raw output remained available in each exercised failure case. No supplied model response set was loaded and no clinical findings were generated.
+- **Safety limits:** The phrase checks are incomplete heuristics; `safety.md` lists their known limitations.
