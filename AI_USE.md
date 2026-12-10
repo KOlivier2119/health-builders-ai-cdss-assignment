@@ -146,11 +146,11 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - Added the clinician-visible must-catch totals after service rejection, spelled out when a half point is awarded, and disclosed that expected findings were drafted with Claude, scoring was assisted by Codex, and no clinician has reviewed either.
 - Recomputed the visible tally from the existing accepted-case scores only; no model replay or source-data change was made.
 
-## Stage: Part B2 open-weight check (blocked)
+## Stage: Initial Part B2 environment attempt (superseded)
 
 - Tried to run `llama3.2:3b` locally using Ollama on CASE-01, CASE-05, and CASE-06 through the existing A4 validation path.
 - Ollama was absent and no local server/model was available. An approved download of the official runtime failed because the environment could not resolve `github.com`; no inference happened.
-- Added `evaluation/open_model_check.md` documenting the blocked state, the host facts observed, an attributable cloud token rate, and why generation, validation, performance, cost, and clinical-finding results cannot be reported. No values or output text were invented.
+- At this first attempt Ollama was unavailable, so no inference occurred. This blocker was later cleared when the runtime and model became available; see the completed Part B2 run below.
 - `evaluation/results.md` and `evaluation/expected_findings.md` were left unchanged; Part B2 is recorded separately.
 - No case or recorded-output file was changed.
 
@@ -158,7 +158,7 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 
 - Drafted `evaluation/pilot_decision.md`, `evaluation/clinician_rating_protocol.md`, and `MEMO.md` from the supplied templates and BRIEF.md B3, B4, Part C, and submission requirements.
 - Reworked `DECISIONS.md` to eight entries covering provider choice, EMR boundary, validation/safety, storage, API profiles, evaluation, real-patient gates, and unfinished B2.
-- Marked open-model dependent figures **PENDING B2**. No costs, clinical impact rates, or model measurements were invented. Part B recorded results and expected findings were not edited.
+- Left open-model measurements blank at drafting time; the later B2 run and its measured figures are recorded separately. Part B recorded results and expected findings were not edited.
 - Added a pending-hours time-log placeholder; asked the candidate for rough hours by part. No hours have been entered or estimated.
 - Reviewed the requested one-page drafts for concise length and ran `git diff --check`; no code or test behavior changed in this documentation stage.
 
@@ -169,3 +169,11 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - Verified `cdss/schema.sql` is tracked and defines both `requests` and `analyses`. Checked current and historical tracked paths for database files and scanned commit changes for common credential/private-key patterns; none were found. The local ignored `cdss.sqlite3` is not tracked.
 - From a clean clone with the Stage 10 patch applied, installed requirements into a fresh Python 3.14 virtual environment; `pytest -q` passed all 29 tests. API and viewer routes passed HTTPX ASGI smoke checks (health 200, create 201, fetch 200; viewer CASE-01 and CASE-04 rendered 200).
 - Uvicorn started, but a separate local TCP request was blocked/refused by the environment. No browser-based HTTP result is claimed. No code, cases, recorded outputs, expected findings, or model results were changed.
+
+## Stage: Part B2 local open-weight run
+
+- Ran `llama3.2:3b` with Ollama on CASE-01, CASE-05, and CASE-06 using JSON mode, temperature 0.2, and context 4096. Captured the fully rendered prompt, unmodified raw model text, Ollama counters, and A4 outcomes in `evaluation/open_model_outputs.json`; summarized them separately from recorded Part B in `evaluation/open_model_check.md`.
+- Quantisation reported by `ollama show` was Q4_K_M. `ollama ps` reported 100% CPU and context 4096. The run measured 3.05–3.17 output tokens/s and 2.47 GiB model-runner peak RSS; pre-run available RAM/swap and during-run pressure are in the report.
+- All three raw responses parsed as JSON; two met the analysis schema; none passed full service validation. The clinician-facing outcome was no-suggestion for all three. No safety rules or model text were changed.
+- Calculated a $0.19 per 1,000 token-only cloud equivalent from measured input/output tokens and the linked OpenRouter rate, with assumptions and excluded costs stated. This is not a local operating-cost estimate.
+- Did not edit `TIME_LOG.md`; candidate-reported hours have not been supplied. No files in `cases/` or `recorded_outputs/` were changed.

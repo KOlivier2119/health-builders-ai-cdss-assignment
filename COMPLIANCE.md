@@ -55,10 +55,10 @@ Status is based on files and behavior in this repository. **Done** means the ite
 | B: All ten cases through both recorded sets; table, raw findings, status, failures, uncertainty, worst case | Done | `evaluation/results.md`, `AI_USE.md` |
 | B: Validity, response-time, and token-use measures | Done from recorded metadata | `evaluation/results.md` |
 | B: Invented facts/units, wrong sources, injection, normal-case over-flagging | Done | `evaluation/results.md` |
-| B2: Run one open-weight model on cases 01, 05, 06 through same validation | Partial — not run; no Ollama/model was available and runtime download failed | `evaluation/open_model_check.md` |
-| B2: Actual quantisation, hardware use, tokens/s, peak RAM, valid-output rate, cloud-equivalent cost, catch/miss/structural observations | Missing measurements/observations pending the run | `evaluation/open_model_check.md` records each as unavailable; `README.md` lists them unfinished |
+| B2: Run one open-weight model on cases 01, 05, 06 through same validation | Done — local Ollama run; 0/3 passed full validation | `evaluation/open_model_check.md`, `evaluation/open_model_outputs.json` |
+| B2: Actual quantisation, hardware use, tokens/s, peak RAM, valid-output rate, cloud-equivalent cost, catch/miss/structural observations | Done — measured; limitations stated | `evaluation/open_model_check.md`, `evaluation/open_model_outputs.json` |
 | B3: Recommendation, impact hypothesis/uncertainty, feasibility, evidence gates | Done | `evaluation/pilot_decision.md` |
-| B3: Cost per 1,000 covering model, hosting, integration, clinician time | Partial — model is PENDING B2; site-specific lines and total are not estimated | `evaluation/pilot_decision.md` |
+| B3: Cost per 1,000 covering model, hosting, integration, clinician time | Partial — model token-equivalent is estimated from B2; site-specific lines and total are not estimated | `evaluation/pilot_decision.md` |
 | B4: Five rating items and 1–5 anchors | Done | `evaluation/clinician_rating_protocol.md` |
 | B4: Two blinded clinicians, both models, all ten cases | Done as a protocol | `evaluation/clinician_rating_protocol.md` |
 | B4: Inter-rater agreement plan and n=10 limitation | Done | `evaluation/clinician_rating_protocol.md` |
@@ -82,7 +82,7 @@ Status is based on files and behavior in this repository. **Done** means the ite
 | Mapping notes | Done | `mapping.md` |
 | Expected findings committed before models | Done | `evaluation/expected_findings.md`, commit ordering above |
 | Results and table | Done for recorded Part B | `evaluation/results.md` |
-| Pilot decision memo | Partial — cost figures await B2/site estimates | `evaluation/pilot_decision.md` |
+| Pilot decision memo | Partial — B2 token cost is estimated; hosting/integration/clinician costs remain open | `evaluation/pilot_decision.md` |
 | Clinician-rating protocol | Done | `evaluation/clinician_rating_protocol.md` |
 | Safety/integration memo | Done | `MEMO.md` |
 | Six to ten decisions, including required topics | Done — eight entries | `DECISIONS.md` |

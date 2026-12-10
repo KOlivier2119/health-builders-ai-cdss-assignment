@@ -24,4 +24,4 @@ Show a concise, non-interruptive card with severity words, supporting record tex
 
 ## Open questions
 
-Site-approved data flow, language coverage, local hardware and support, retention period, latency target, and integration cost remain to be agreed. Open-model performance and related figures are **PENDING B2**.
+Site-approved data flow, language coverage, local hardware and support, retention period, latency target, and integration cost remain to be agreed. The three-case open-model run and its limits are documented separately in `evaluation/open_model_check.md`; none of its results substitutes for clinical validation.

@@ -2,10 +2,10 @@
 
 ## 1. Providers compared
 
-- **Decision:** Use the supplied recorded Qwen3 4B and DeepSeek Flash sets for Part B; keep the requested Ollama Llama 3.2 3B check separate as Part B2, currently **PENDING B2**.
+- **Decision:** Use the supplied recorded Qwen3 4B and DeepSeek Flash sets for Part B; keep the live local Ollama Llama 3.2 3B run separate as Part B2.
 - **Alternatives:** Replace the recorded runs with a new live model comparison or combine live and recorded rows.
 - **Why:** The fixtures provide a controlled baseline. Combining runs with different prompts, conditions, and timing would be misleading. The B2 runtime was unavailable, so no result is claimed.
-- **Live model use:** Part B is `recorded`; Part B2 is not run. No live model was used.
+- **Live model use:** Part B is `recorded`; Part B2 is `live local` (`llama3.2:3b`, Q4_K_M, Ollama) on three cases.
 
 ## 2. Application structure and EMR boundary
 
@@ -45,6 +45,6 @@
 
 ## 8. What remains unfinished
 
-- **Gap:** Part B2 measurements for Ollama `llama3.2:3b` on cases 01, 05, and 06 are **PENDING B2**; the runtime download failed because the environment could not resolve its host. The project time log also awaits the candidate’s rough hours.
-- **Alternatives:** Use recorded Qwen3 4B as a stand-in or invent local performance/cost figures.
-- **Why / next:** Neither would be an actual run of the requested model. Run B2 on a machine with Ollama/model access, record its real metadata and measurements, pass outputs through the same validator, then complete the cost comparison. Add only actual hours to the time log.
+- **Gap:** The B2 run completed, but all three outputs failed full validation; the small sample is not a clinical benchmark. Site-specific hosting, integration, and clinician-time costs are unestimated. The project time log still awaits the candidate’s rough hours.
+- **Alternatives:** Treat the token-only cloud-equivalent as the total operating cost or use the three cases to set pilot thresholds.
+- **Why / next:** The measured $0.19/1,000 token figure excludes non-token costs, and n=3 is too small for stable clinical conclusions. Review the raw outputs with clinicians and estimate site costs before any pilot. Add only actual hours to the time log.
