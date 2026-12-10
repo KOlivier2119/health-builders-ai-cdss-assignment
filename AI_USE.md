@@ -183,3 +183,10 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - Replaced the unpriced cost rows in `evaluation/pilot_decision.md` with low/high formulas for model tokens, service hosting, integration/maintenance, clinician review, and total per 1,000 consultations.
 - Used measured B2 token counts with the stated OpenRouter rates; used published AWS Lightsail plan prices for hosting. Marked projected volumes, future token usage, labor time/rates, hosting tier, and amortization as assumptions with low/high values. Stated that this is a cloud-API scenario and excludes unpriced site costs.
 - Checked the arithmetic and kept the memo concise at 436 words, targeting the one-page limit. Did not change `TIME_LOG.md` or any clinical evaluation results.
+
+## Stage: Part D deterministic allergy check
+
+- Claude wrote the requested allergy-check function and test plan. Codex implemented that function in `cdss/allergy_check.py`, added tests for CASE-01 and CASE-06, and added a viewer integration test for DeepSeek/model_b on CASE-01.
+- The viewer presents the independent warning under “Rule-based check, not AI,” regardless of whether the model analysis passed validation. The analysis schema, API, and model safety rules were not changed.
+- Documented the short ACE inhibitor list, name-only matching, lack of negation handling, and the fact that no warning does not mean safe in `README.md`, `DECISIONS.md`, and `COMPLIANCE.md`.
+- Verification: all 32 tests passed. The viewer integration test requested DeepSeek/model_b CASE-01, confirmed its `no_suggestion` state, and confirmed the separate allergy warning remained visible. `TIME_LOG.md` remains unchanged pending the candidate’s actual hours for Part D.

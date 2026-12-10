@@ -10,6 +10,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 
 from cdss.adapters.native import adapt_native
+from cdss.allergy_check import check_allergies
 from cdss.analysis import analyze_encounter
 from cdss.providers.replay import ReplayProvider
 from cdss.renderers.native import render_native
@@ -97,6 +98,7 @@ def _render_analysis(
     tokens_out: int | None,
     selected_case: str,
     selected_provider: str,
+    allergy_warnings: list[str],
 ) -> str:
     no_suggestion = analysis["status"] == "no_suggestion"
     status_label = "NO AI SUGGESTION" if no_suggestion else "OK — REVIEW WITH CLINICIAN"
@@ -139,6 +141,13 @@ def _render_analysis(
         )
 
     raw_json = _escape(json.dumps(raw_analysis, ensure_ascii=False, indent=2))
+    allergy_check = (
+        '<section><h2>Rule-based check, not AI</h2><ul>'
+        + "".join(f"<li>{_escape(warning)}</li>" for warning in allergy_warnings)
+        + "</ul></section>"
+        if allergy_warnings
+        else '<section><h2>Rule-based check, not AI</h2><p class="empty">No possible allergy clashes found.</p></section>'
+    )
     values = {
         "provider_label": provider_label,
         "provider_name": provider_name or "Not recorded",
@@ -150,6 +159,7 @@ def _render_analysis(
         "status_label": status_label,
         "status_class": status_class,
         "notice": status_notice,
+        "allergy_check": allergy_check,
         "sections": sections,
         "raw_json": raw_json,
         "case_options": _options(CASE_IDS, selected_case),
@@ -212,6 +222,7 @@ PAGE_TEMPLATE = """<!doctype html>
       <span>Input tokens: {tokens_in}</span><span>Output tokens: {tokens_out}</span></div>
     <div class="safety-note">AI output is unconfirmed support only. The clinician remains responsible for decisions; this viewer has no treatment-order controls.</div>
     {notice}
+    {allergy_check}
     {sections}
     <details class="raw"><summary>Show validated analysis JSON</summary><pre>{raw_json}</pre></details>
   </main>
@@ -253,5 +264,6 @@ async def result_view(case_id: str = "CASE-01", provider: str = "model_a", profi
         tokens_out=result.tokens_out if result else None,
         selected_case=case_id,
         selected_provider=provider,
+        allergy_warnings=check_allergies(encounter.encounter),
     )
     return HTMLResponse(page)

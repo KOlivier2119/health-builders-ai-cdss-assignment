@@ -58,7 +58,7 @@ Status is based on files and behavior in this repository. **Done** means the ite
 | B2: Run one open-weight model on cases 01, 05, 06 through same validation | Done — local Ollama run; 0/3 passed full validation | `evaluation/open_model_check.md`, `evaluation/open_model_outputs.json` |
 | B2: Actual quantisation, hardware use, tokens/s, peak RAM, valid-output rate, cloud-equivalent cost, catch/miss/structural observations | Done — measured; limitations stated | `evaluation/open_model_check.md`, `evaluation/open_model_outputs.json` |
 | B3: Recommendation, impact hypothesis/uncertainty, feasibility, evidence gates | Done | `evaluation/pilot_decision.md` |
-| B3: Cost per 1,000 covering model, hosting, integration, clinician time | Partial — model token-equivalent is estimated from B2; site-specific lines and total are not estimated | `evaluation/pilot_decision.md` |
+| B3: Cost per 1,000 covering model, hosting, integration, clinician time | Done as low/high assumption-based scenario; not a site quote | `evaluation/pilot_decision.md` |
 | B4: Five rating items and 1–5 anchors | Done | `evaluation/clinician_rating_protocol.md` |
 | B4: Two blinded clinicians, both models, all ten cases | Done as a protocol | `evaluation/clinician_rating_protocol.md` |
 | B4: Inter-rater agreement plan and n=10 limitation | Done | `evaluation/clinician_rating_protocol.md` |
@@ -67,7 +67,8 @@ Status is based on files and behavior in this repository. **Done** means the ite
 | C: Data leaving EMR, destination, retention, consent, audit | Done as proposed controls; site implementation remains open | `MEMO.md` |
 | C: EMR-neutral button/webhook, CDS Hooks, HL7v2/FHIR, latency, alert fatigue, no-suggestion, acknowledge/dismiss | Done as integration plan | `MEMO.md` |
 | C: Content excluded from the EMR | Done | `MEMO.md` |
-| D: Optional stretch feature | Missing / not attempted; optional in the brief | No stretch feature claimed |
+| D: Optional stretch feature | Done — deterministic allergy-versus-drug check runs independently beside model output and is shown in the viewer | `cdss/allergy_check.py`, `cdss/viewer.py`, `tests/test_allergy_check.py` |
+| D: Allergy-check limitations | Documented: short ACE inhibitor list, name matching only, cannot read negation, and no warning does not mean safe | `README.md`, `DECISIONS.md`, `COMPLIANCE.md` |
 
 ## Section 6 — Submission items
 
@@ -82,7 +83,7 @@ Status is based on files and behavior in this repository. **Done** means the ite
 | Mapping notes | Done | `mapping.md` |
 | Expected findings committed before models | Done | `evaluation/expected_findings.md`, commit ordering above |
 | Results and table | Done for recorded Part B | `evaluation/results.md` |
-| Pilot decision memo | Partial — B2 token cost is estimated; hosting/integration/clinician costs remain open | `evaluation/pilot_decision.md` |
+| Pilot decision memo | Done as low/high assumption-based model, hosting, integration, and clinician-time scenarios; not site-measured | `evaluation/pilot_decision.md` |
 | Clinician-rating protocol | Done | `evaluation/clinician_rating_protocol.md` |
 | Safety/integration memo | Done | `MEMO.md` |
 | Six to ten decisions, including required topics | Done — eight entries | `DECISIONS.md` |

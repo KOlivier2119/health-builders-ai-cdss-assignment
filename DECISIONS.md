@@ -48,3 +48,9 @@
 - **Gap:** The B2 run completed, but all three outputs failed full validation; the small sample is not a clinical benchmark. Site-specific hosting, integration, and clinician-time costs are unestimated. The project time log still awaits the candidate’s rough hours.
 - **Alternatives:** Treat the token-only cloud-equivalent as the total operating cost or use the three cases to set pilot thresholds.
 - **Why / next:** The measured $0.19/1,000 token figure excludes non-token costs, and n=3 is too small for stable clinical conclusions. Review the raw outputs with clinicians and estimate site costs before any pilot. Add only actual hours to the time log.
+
+## 9. Deterministic allergy check
+
+- **Decision:** Run a small ACE inhibitor allergy-versus-prescription name check beside model analysis and display its warnings in the viewer as “Rule-based check, not AI,” including when the model result is `no_suggestion`.
+- **Alternatives:** Hide the check when model analysis fails or represent it as a model finding.
+- **Why:** The independent check can surface a simple name/class clash without depending on model availability. Its class list is short, matching uses names only, it cannot read negation, and no warning does not mean safe.

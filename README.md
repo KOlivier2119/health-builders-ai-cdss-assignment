@@ -95,7 +95,7 @@ The recorded response sets are **live runs from 9 December 2026**: Qwen3 4B (loc
 - [x] `evaluation/expected_findings.md` committed before model-output review
 - [x] `evaluation/results.md` + recorded-results table
 - [x] Part B2 open-weight run and measurements (three cases; all three rejected by validation)
-- [ ] `evaluation/pilot_decision.md` — draft complete; hosting, integration, and clinician-time estimates remain open
+- [x] `evaluation/pilot_decision.md` — low/high estimates for model, hosting, integration, clinician time, and total; assumptions are labeled
 - [x] `evaluation/clinician_rating_protocol.md`
 - [x] `MEMO.md`
 - [x] `DECISIONS.md`
@@ -109,10 +109,11 @@ See [COMPLIANCE.md](COMPLIANCE.md) for the complete item-by-item status of BRIEF
 ## Unfinished items and known limits
 
 - **Part B2 ran locally** using Ollama `llama3.2:3b` Q4_K_M on cases 01, 05, and 06. All three failed full validation, so the clinician-facing result was no-suggestion each time. The measured CPU throughput was about 3.10 output tokens/s under memory pressure. Details, raw text, prompt, and the token-only cloud-equivalent estimate are in [the separate B2 report](evaluation/open_model_check.md). Recorded Part B results remain separate.
-- Site-specific hosting, integration/maintenance, and clinician-time costs have not been estimated. The B2 token-only cloud-equivalent estimate is about $0.19 per 1,000 consultations under its stated assumptions; it is not a total operating cost. `evaluation/pilot_decision.md` leaves unmeasured costs open.
+- The cost scenario in `evaluation/pilot_decision.md` uses explicit low/high assumptions; it is not a site quote or measured operating cost.
 - `TIME_LOG.md` awaits the candidate’s actual rough hours by part.
 - There has been no clinician review of the expected findings or the Codex-assisted recorded-output scoring. The n=10 results are descriptive and do not establish safety or generalization.
 - The safety checks use limited phrase/context heuristics. They can miss paraphrases and can make false matches; source-path existence does not establish that a claim is supported by the cited text.
+- The optional allergy check uses a short ACE inhibitor name list and name matching only. It cannot interpret negation or clinical context, and no warning does not mean a prescription is safe.
 - The dedicated optional CDS Hooks discovery and `/cds-services/ai-cdss` HTTP endpoints are not mounted. The CDS Hooks input adapter and card renderer are present, and CDS Hooks input can be sent through the standard analysis endpoint.
 - The prototype has only used synthetic data. It is not approved for real-patient care; production privacy, retention, access control, deployment, latency, monitoring, and clinician workflow need site review.
 
