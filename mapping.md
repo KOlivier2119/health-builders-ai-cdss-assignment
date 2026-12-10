@@ -39,9 +39,11 @@ FHIR citations resolve against the normalized canonical encounter in `AdaptedEnc
 
 The provided FHIR Bundle has no `case_id`. The adapter accepts a caller-supplied `case_id` argument and otherwise leaves it `null`; it does not manufacture a fixture identifier from the patient or encounter ID. The API layer must supply an identifier or report the missing required analysis identifier.
 
+For patient safety, a Bundle must contain exactly one Encounter whose `subject` resolves to exactly one Patient in that Bundle. Every included `Observation`, `AllergyIntolerance`, `Condition`, and `MedicationRequest` must carry a patient reference resolving to that same Patient. Missing or mismatched references reject the payload rather than combining potentially unrelated records. This adapter does not follow external references or implement all FHIR reference forms; unsupported reference forms fail closed.
+
 ## CDS Hooks input
 
-`cdss.adapters.cds_hooks.adapt_cds_hooks` accepts a `patient-view` request, collects the FHIR resources in its `prefetch` values (including Bundle entries), and delegates conversion to the FHIR adapter. Supply `metadata.case_id` in the API request because the example context contains an EMR patient and encounter ID, not a synthetic case ID. Unsupported hooks and incomplete prefetch data fail input validation.
+`cdss.adapters.cds_hooks.adapt_cds_hooks` accepts a `patient-view` request, collects the FHIR resources in its `prefetch` values (including Bundle entries), and delegates conversion to the FHIR adapter. The context `patientId` must match the prefetched Patient; when `encounterId` is supplied, it must match the prefetched Encounter. Supply `metadata.case_id` in the API request because the example context contains an EMR patient and encounter ID, not a synthetic case ID. Unsupported hooks, incomplete prefetch data, and identity mismatches fail input validation.
 
 ## Output renderings
 
@@ -53,7 +55,7 @@ The provided FHIR Bundle has no `case_id`. The adapter accepts a caller-supplied
 
 - Native allergy, history and medication fields are free text, not coded clinical data. The adapter preserves their wording and does not classify it.
 - The native medication string is split at semicolons because that delimiter is specified by the fixture format; no other medication parsing is attempted.
-- The FHIR example's Bundle has no practitioner, encounter comment, native case ID, or native prescription period. These remain absent. A FHIR `Condition` is retained as recorded history; it is not treated as a verified diagnosis.
+- The FHIR example's Bundle has no practitioner, encounter comment, native case ID, or native prescription period. These remain absent. A FHIR `Condition` is retained as recorded history; it is not treated as a verified diagnosis. Encounter subject and patient-specific resource references are checked as described above; the adapter rejects a mismatch and does not infer that unlinked data belongs to the selected patient.
 - Unknown FHIR observations are treated as lab results only when they are not one of the explicitly recognized vital-sign codes. Their values and units are not converted or clinically interpreted.
 - Measurements without units are not assigned inferred units. Null or absent values remain missing.
 - The adapter does not infer allergies from medications, diagnoses from symptoms, doses, pregnancy status, severity, or treatment decisions.

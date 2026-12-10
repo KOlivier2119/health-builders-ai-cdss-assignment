@@ -4,14 +4,14 @@
 
 - **Decision:** Use the supplied recorded Qwen3 4B and DeepSeek Flash sets for Part B; keep the live local Ollama Llama 3.2 3B run separate as Part B2.
 - **Alternatives:** Replace the recorded runs with a new live model comparison or combine live and recorded rows.
-- **Why:** The fixtures provide a controlled baseline. Combining runs with different prompts, conditions, and timing would be misleading. The B2 runtime was unavailable, so no result is claimed.
+- **Why:** The fixtures provide a controlled baseline. Combining runs with different prompts, conditions, and timing would be misleading. The completed local B2 run is reported separately and is not mixed into Part B.
 - **Live model use:** Part B is `recorded`; Part B2 is `live local` (`llama3.2:3b`, Q4_K_M, Ollama) on three cases.
 
 ## 2. Application structure and EMR boundary
 
-- **Decision:** Normalize native, FHIR, and CDS Hooks inputs into canonical Pydantic models; keep adapters and output renderers at the edge and clinical processing independent of EMR modules.
+- **Decision:** Normalize native, FHIR, and CDS Hooks inputs into canonical Pydantic models; validate encounter-to-patient references at the adapter boundary; keep output renderers at the edge and clinical processing independent of EMR modules.
 - **Alternatives:** Put EMR-specific fields and branching in the analysis core.
-- **Why:** A second EMR should require a mapping adapter, not changes to the clinical pipeline. The service exposes a versioned API.
+- **Why:** A second EMR should require a mapping adapter, not changes to the clinical pipeline. Rejecting mismatched patient references avoids combining records from different people. The service exposes a versioned API.
 
 ## 3. Reliability and safety checks
 
@@ -45,9 +45,9 @@
 
 ## 8. What remains unfinished
 
-- **Gap:** The B2 run completed, but all three outputs failed full validation; the small sample is not a clinical benchmark. Site-specific hosting, integration, and clinician-time costs are unestimated. The project time log still awaits the candidate’s rough hours.
+- **Gap:** The B2 run completed, but all three outputs failed full validation; the small sample is not a clinical benchmark. Site-specific hosting, integration, and clinician-time costs are unestimated. The time log has a rough 6.75-hour allocation, but commit timestamps cannot verify active hours by part.
 - **Alternatives:** Treat the token-only cloud-equivalent as the total operating cost or use the three cases to set pilot thresholds.
-- **Why / next:** The measured $0.19/1,000 token figure excludes non-token costs, and n=3 is too small for stable clinical conclusions. Review the raw outputs with clinicians and estimate site costs before any pilot. Add only actual hours to the time log.
+- **Why / next:** The measured $0.19/1,000 token figure excludes non-token costs, and n=3 is too small for stable clinical conclusions. Review the raw outputs with clinicians and estimate site costs before any pilot. Keep the time allocation labeled as an estimate, not measured effort.
 
 ## 9. Deterministic allergy check
 

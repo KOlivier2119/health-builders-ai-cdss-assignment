@@ -25,7 +25,17 @@ def adapt_cds_hooks(payload: dict[str, Any], *, case_id: str | None = None) -> A
             )
         elif value.get("resourceType"):
             resources.append(value)
-    return adapt_fhir(
+    adapted = adapt_fhir(
         {"resourceType": "Bundle", "type": "collection", "entry": [{"resource": item} for item in resources]},
         case_id=case_id,
     )
+    context = payload.get("context", {})
+    patient_id = context.get("patientId") if isinstance(context, dict) else None
+    if not patient_id:
+        raise ValueError("CDS Hooks context must contain patientId")
+    if str(patient_id).rsplit("/", 1)[-1] != adapted.encounter.patient.identifier:
+        raise ValueError("CDS Hooks context patientId does not match the prefetched FHIR Patient")
+    encounter_id = context.get("encounterId") if isinstance(context, dict) else None
+    if encounter_id and str(encounter_id).rsplit("/", 1)[-1] != adapted.encounter.consultation.identifier:
+        raise ValueError("CDS Hooks context encounterId does not match the prefetched FHIR Encounter")
+    return adapted

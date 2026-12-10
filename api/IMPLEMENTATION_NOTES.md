@@ -13,7 +13,7 @@
 
 Provider profiles are a server-side mapping in `PROFILE_DATASETS`: `chart_open`/`cheap` use recorded `model_a`; `encounter_save`/`accurate` use recorded `model_b`. A caller cannot provide a raw model/provider. An optional `Idempotency-Key` is checked for length 8–128 and scoped by tenant; same key/body reuses the result, while a changed body returns `409`. Calls run in a thread pool; the request waits briefly for fast completions before returning `201` or `202`.
 
-The route validates the request and native/FHIR/CDS Hooks payload through the selected adapter, then returns the native analysis envelope. The CDS Hooks adapter and card renderer exist, but the general analysis route does not render its response as a CDS Hooks card.
+The route validates the request and native/FHIR/CDS Hooks payload through the selected adapter, then returns the native analysis envelope. The FHIR adapter checks that the Encounter subject resolves to a Patient in the Bundle and that mapped patient-specific resources reference that same Patient. The CDS Hooks adapter checks the context patient ID and optional encounter ID against its prefetched resources. The CDS Hooks adapter and card renderer exist, but the general analysis route does not render its response as a CDS Hooks card.
 
 ## Optional paths not mounted
 

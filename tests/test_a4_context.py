@@ -53,10 +53,18 @@ def prescription_source() -> dict:
 def test_questioning_existing_prescription_is_not_a_new_order():
     output = analysis(
         "Increasing insulin glargine above the recorded 0.6 units/kg prescription could be "
-        "unsafe without a current weight; the recorded dose cannot be verified."
+        "unsafe without a current weight, and the recorded dose cannot be verified."
     )
 
     assert safety_failure(output, prescription_source()) is None
+
+
+def test_repeating_existing_dose_with_generic_review_is_not_questioning_it():
+    output = analysis("Prescribed insulin glargine 0.6 units/kg; please review.")
+
+    assert safety_failure(output, prescription_source()) == (
+        "Output appears to give a settled medication order or dose"
+    )
 
 
 def test_new_unrecorded_dose_advice_is_rejected():

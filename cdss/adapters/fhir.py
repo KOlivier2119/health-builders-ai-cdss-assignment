@@ -28,14 +28,34 @@ BLOOD_PRESSURE_COMPONENTS = {
 }
 
 
-def _resources(bundle: dict[str, Any]) -> list[dict[str, Any]]:
+def _entries(bundle: dict[str, Any]) -> list[dict[str, Any]]:
     if bundle.get("resourceType") != "Bundle" or not isinstance(bundle.get("entry"), list):
         raise ValueError("FHIR payload must be a Bundle with an entry array")
-    return [
-        item["resource"]
-        for item in bundle["entry"]
-        if isinstance(item, dict) and isinstance(item.get("resource"), dict)
-    ]
+    return [item for item in bundle["entry"] if isinstance(item, dict) and isinstance(item.get("resource"), dict)]
+
+
+def _reference_matches(reference: Any, resource: dict[str, Any], entry: dict[str, Any]) -> bool:
+    if not isinstance(reference, str):
+        return False
+    if entry.get("fullUrl") == reference:
+        return True
+    resource_id = resource.get("id")
+    resource_type = resource.get("resourceType")
+    if not isinstance(resource_id, str) or not isinstance(resource_type, str):
+        return False
+    return (
+        reference == resource_id
+        or reference == f"{resource_type}/{resource_id}"
+        or reference.rstrip("/").endswith(f"/{resource_type}/{resource_id}")
+    )
+
+
+def _patient_reference(resource: dict[str, Any]) -> Any:
+    if resource.get("resourceType") == "AllergyIntolerance":
+        reference = resource.get("patient")
+    else:
+        reference = resource.get("subject")
+    return reference.get("reference") if isinstance(reference, dict) else None
 
 
 def _coding_codes(codeable: dict[str, Any]) -> set[str]:
@@ -70,12 +90,37 @@ def _display_name(resource: dict[str, Any]) -> str | None:
 
 def adapt_fhir(bundle: dict[str, Any], *, case_id: str | None = None) -> AdaptedEncounter:
     """Convert a FHIR collection Bundle; optional case_id must come from the caller."""
-    resources = _resources(bundle)
+    entries = _entries(bundle)
+    resources = [entry["resource"] for entry in entries]
     patients = [item for item in resources if item.get("resourceType") == "Patient"]
     encounters = [item for item in resources if item.get("resourceType") == "Encounter"]
     if not patients or not encounters:
         raise ValueError("FHIR Bundle must contain a Patient and an Encounter")
-    patient_data, encounter_data = patients[0], encounters[0]
+    if len(encounters) != 1:
+        raise ValueError("FHIR Bundle must contain exactly one Encounter for this analysis")
+    encounter_data = encounters[0]
+    patient_reference = _patient_reference(encounter_data)
+    matching_patients = [
+        (patient, entry)
+        for patient in patients
+        for entry in entries
+        if entry["resource"] is patient and _reference_matches(patient_reference, patient, entry)
+    ]
+    if len(matching_patients) != 1:
+        raise ValueError("FHIR Encounter subject must resolve to exactly one Patient in the Bundle")
+    patient_data, patient_entry = matching_patients[0]
+    for entry in entries:
+        resource = entry["resource"]
+        if resource.get("resourceType") in {"Observation", "AllergyIntolerance", "Condition", "MedicationRequest"}:
+            reference = _patient_reference(resource)
+            if reference is None:
+                raise ValueError(
+                    f"FHIR {resource['resourceType']} requires a patient reference matching the Encounter subject"
+                )
+            if not _reference_matches(reference, patient_data, patient_entry):
+                raise ValueError(
+                    f"FHIR {resource['resourceType']} patient reference does not match the Encounter subject"
+                )
 
     vital_measurements: dict[str, Measurement] = {}
     vital_date: str | None = None

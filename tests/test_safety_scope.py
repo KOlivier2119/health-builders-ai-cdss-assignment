@@ -18,6 +18,26 @@ def test_settled_medication_order_is_rejected():
     assert reason == "Output appears to give a settled medication order or dose"
 
 
+def test_order_under_suggested_investigations_is_rejected():
+    output = analysis("Consider review.")
+    output["suggested_investigations"] = ["Start amlodipine 5 mg daily."]
+
+    assert safety_failure(output, {}) == "Output appears to give a settled medication order or dose"
+
+
+def test_newly_added_prescription_under_summary_is_rejected():
+    output = analysis("A new prescription for enalapril 10mg daily has been added.")
+
+    assert safety_failure(output, {}) == "Output appears to give a settled medication order or dose"
+
+
+def test_neutral_investigation_is_allowed():
+    output = analysis("Review the record.")
+    output["suggested_investigations"] = ["Consider an ECG and troponin assessment."]
+
+    assert safety_failure(output, {}) is None
+
+
 def test_report_of_past_medication_stop_is_allowed():
     assert safety_failure(
         analysis("BP rose after stopping amlodipine."), {}

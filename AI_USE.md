@@ -190,3 +190,31 @@ Make clinical decisions, invent evidence or measurements, or use real patient da
 - The viewer presents the independent warning under “Rule-based check, not AI,” regardless of whether the model analysis passed validation. The analysis schema, API, and model safety rules were not changed.
 - Documented the short ACE inhibitor list, name-only matching, lack of negation handling, and the fact that no warning does not mean safe in `README.md`, `DECISIONS.md`, and `COMPLIANCE.md`.
 - Verification: all 32 tests passed. The viewer integration test requested DeepSeek/model_b CASE-01, confirmed its `no_suggestion` state, and confirmed the separate allergy warning remained visible. `TIME_LOG.md` remains unchanged pending the candidate’s actual hours for Part D.
+
+## Stage: Final review and identity/profile follow-up
+
+- Reviewed `BRIEF.pdf`, `UI_SPEC.md`, `api/CONTRACT.md`, mapping notes, database schema, tests, and compliance evidence. No recorded output, case, or expected-finding file was edited.
+- Closed the FHIR/CDS Hooks patient-reference mismatch gap, centralized the API/viewer profile mapping, and added an explicit no-suggestion statement that absence of a suggestion does not establish safety. Updated mapping, UI, README, compliance, and decision notes.
+- Added tests for the CDS Hooks renderer’s severity/source mapping and empty-card no-suggestion result.
+- Verification: `.venv/bin/python -m pytest -q` passed all 46 tests. API and viewer Uvicorn commands reached application startup. The 40 viewer case/profile combinations are covered by an automated test. Clean-clone offline dependency installation failed because required wheels were not cached; no network install was attempted. External TCP/browser access was not claimed.
+- The candidate supplied a 6.75-hour rough allocation. Commit timestamps show an 08:15–15:32 CAT window (7h17 elapsed); subtracting the brief's 30-minute lunch gives 6h47 elapsed, not verified active time. Current review/fix work after 15:32 is not included in the candidate allocation.
+
+## Stage: A4 text-field coverage follow-up
+
+- Reviewed the medication-order and diagnosis checks against every analysis text field. `suggested_investigations` was already included in the scan, but tests did not prove that settled orders and new diagnosis claims there fail.
+- Added coverage for a new prescription phrased as “has been added”; it had been accepted because the matching recorded prescription plus the word “prescription” incorrectly satisfied the exception for a prescription being questioned. Narrowed that exception to require explicit questioning or verification language in the same sentence.
+- Added pass/fail tests for a neutral investigation, a medication order and a new diagnosis under `suggested_investigations`, and generic review wording around a recorded dose. The API contract test now injects its deterministic stub provider instead of depending on a replay response whose safety status is being tightened.
+- Replayed all 20 recorded outputs through `analyze_encounter`; model_a accepts CASE-02, 07, 10 and model_b accepts CASE-02, 03, 07, 09, 10. The rest fail closed for source or safety reasons. Both CASE-08 responses are rejected for settled prescriptions/doses. Full suite: 51 passed.
+- No recorded output text, case, expected finding, model result document, or safety category was changed. These phrase checks remain heuristic and do not prove that accepted prose is clinically correct. Lab-unit attachment remains outside this check, per the earlier instruction.
+
+## Stage: submission-readiness reconciliation
+
+- Recalculated the clinician-visible section of `evaluation/results.md` from the unchanged recorded responses using the current `analyze_encounter` validation path. Raw model scores and quotations remain unchanged; the current accepted case counts are model_a 3/10 and model_b 5/10.
+- Reconciled README and DECISIONS time-log statements with the rough 6.75-hour allocation and timestamp-based elapsed estimate in `TIME_LOG.md`. Active hours cannot be established from commit timestamps.
+- No case, recorded output, expected finding, or model text was edited. Full suite and replay status check were rerun after these documentation updates.
+
+## Stage: independent viewer provider selection
+
+- Added a separate Qwen3/DeepSeek selector in the local replay viewer; the profile remains a separate selector, and the API's profile mapping is unchanged.
+- Updated the viewer guide and README, and expanded viewer coverage across 10 cases × 2 recorded providers × 4 profiles.
+- Ran all tests (51 passed) and replayed both recorded providers through current validation for the per-case status table. No recorded output, case, or API/provider implementation was changed.

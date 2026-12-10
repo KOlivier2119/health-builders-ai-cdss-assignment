@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse
 from cdss.adapters.native import adapt_native
 from cdss.allergy_check import check_allergies
 from cdss.analysis import analyze_encounter
+from cdss.profiles import PROFILE_DATASETS
 from cdss.providers.replay import ReplayProvider
 from cdss.renderers.native import render_native
 
@@ -19,10 +20,10 @@ from cdss.renderers.native import render_native
 ROOT = Path(__file__).resolve().parents[1]
 CASES_DIR = ROOT / "cases"
 PROVIDERS = {
-    "model_a": ("Qwen3 4B (recorded)", "model_a"),
-    "model_b": ("DeepSeek Flash (recorded)", "model_b"),
+    "model_a": "Qwen3 4B (recorded)",
+    "model_b": "DeepSeek Flash (recorded)",
 }
-PROFILES = ("chart_open", "encounter_save", "cheap", "accurate")
+PROFILES = tuple(PROFILE_DATASETS)
 CASE_IDS = tuple(f"CASE-{number:02d}" for number in range(1, 11))
 SOURCE_TOKEN = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)(?:\[([0-9]+)\])?")
 
@@ -108,6 +109,7 @@ def _render_analysis(
         status_notice = (
             '<div class="notice"><strong>No AI suggestion available.</strong>'
             f'<p>Reason: {_escape(analysis.get("reason") or "The response did not pass validation.")}</p>'
+            '<p>No AI suggestion does not mean the patient is safe. Continue clinical assessment.</p>'
             "</div>"
         )
         sections = (
@@ -163,11 +165,7 @@ def _render_analysis(
         "sections": sections,
         "raw_json": raw_json,
         "case_options": _options(CASE_IDS, selected_case),
-        "provider_options": _options(
-            tuple(PROVIDERS),
-            selected_provider,
-            {key: value[0] for key, value in PROVIDERS.items()},
-        ),
+        "provider_options": _options(tuple(PROVIDERS), selected_provider, PROVIDERS),
         "profile_options": _options(PROFILES, profile),
     }
     return PAGE_TEMPLATE.format(**values)
@@ -239,14 +237,19 @@ def _options(values: tuple[str, ...], selected: str, labels: dict[str, str] | No
 
 
 @app.get("/", response_class=HTMLResponse)
-async def result_view(case_id: str = "CASE-01", provider: str = "model_a", profile: str = "chart_open") -> HTMLResponse:
+async def result_view(
+    case_id: str = "CASE-01",
+    provider: str = "model_a",
+    profile: str = "chart_open",
+) -> HTMLResponse:
     if case_id not in CASE_IDS or provider not in PROVIDERS or profile not in PROFILES:
         raise HTTPException(status_code=400, detail="Choose a listed case, provider, and profile.")
 
     case_path = CASES_DIR / f"case_{case_id[-2:]}.json"
     source_record = json.loads(case_path.read_text(encoding="utf-8"))
     encounter = adapt_native(source_record)
-    dataset = PROVIDERS[provider][1]
+    dataset = provider
+    provider_label = PROVIDERS[provider]
     outcome = analyze_encounter(ReplayProvider(dataset), encounter)
     result = outcome.provider_result
     analysis = render_native(outcome.analysis)
@@ -255,7 +258,7 @@ async def result_view(case_id: str = "CASE-01", provider: str = "model_a", profi
         analysis,
         analysis,
         source_record,
-        provider_label=PROVIDERS[provider][0],
+        provider_label=provider_label,
         provider_name=result.provider if result else "Not recorded",
         model=result.model if result else "Not recorded",
         profile=profile,

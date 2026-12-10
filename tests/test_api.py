@@ -10,6 +10,7 @@ import httpx
 import pytest
 
 from cdss.api import create_app
+from cdss.profiles import PROFILE_DATASETS
 from cdss.providers.base import ProviderResult, ProviderTimeout
 
 
@@ -38,10 +39,23 @@ def fhir_request() -> dict[str, Any]:
                         "resourceType": "Encounter",
                         "id": "encounter-1",
                         "status": "finished",
+                        "subject": {"reference": "Patient/patient-1"},
                     }
                 },
             ],
         },
+    }
+
+
+def cds_hooks_request() -> dict[str, Any]:
+    payload = json.loads(
+        (Path(__file__).resolve().parents[1] / "examples" / "cds_hooks_request.json").read_text(encoding="utf-8")
+    )
+    return {
+        "emr": "cds-hooks",
+        "profile": "chart_open",
+        "metadata": {"case_id": "CASE-01"},
+        "payload": payload,
     }
 
 
@@ -119,6 +133,7 @@ def test_valid_native_case_returns_ok_201(tmp_path):
     app = create_app(
         token=API_TOKEN,
         db_path=tmp_path / "native.sqlite3",
+        providers={"model_a": StubProvider(), "model_b": StubProvider()},
         sync_wait_seconds=0.2,
     )
     request = native_request()
@@ -140,6 +155,52 @@ def test_valid_fhir_case_returns_ok(tmp_path):
     assert response.status_code == 201
     assert response.json()["status"] == "ok"
     assert response.json()["analysis"]["case_id"] == "CASE-02"
+
+
+def test_valid_cds_hooks_case_returns_ok(tmp_path):
+    response = asgi_requester(stub_app(tmp_path))(
+        lambda client: client.post("/api/v1/analyses", json=cds_hooks_request(), headers=AUTH)
+    )
+
+    assert response.status_code == 201
+    assert response.json()["status"] == "ok"
+    assert response.json()["analysis"]["case_id"] == "CASE-01"
+
+
+def test_fhir_patient_mismatch_returns_422(tmp_path):
+    request = fhir_request()
+    request["payload"]["entry"][1]["resource"]["subject"]["reference"] = "Patient/other-patient"
+    response = asgi_requester(stub_app(tmp_path))(
+        lambda client: client.post("/api/v1/analyses", json=request, headers=AUTH)
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "INVALID_PAYLOAD"
+
+
+def test_each_profile_resolves_to_its_approved_model(tmp_path):
+    app = create_app(token=API_TOKEN, db_path=tmp_path / "profiles.sqlite3")
+    request = native_request()
+
+    async def check_profiles(client):
+        profiles = await client.get("/api/v1/profiles", headers=AUTH)
+        results = {}
+        for profile, dataset in PROFILE_DATASETS.items():
+            body = dict(request, profile=profile)
+            response = await client.post(
+                "/api/v1/analyses",
+                json=body,
+                headers={**AUTH, "Idempotency-Key": f"profile-{profile}"},
+            )
+            results[profile] = (response.status_code, response.json()["meta"]["model"], dataset)
+        return profiles, results
+
+    profiles, results = asgi_requester(app)(check_profiles)
+
+    assert profiles.status_code == 200
+    assert len(profiles.json()["profiles"]) == 4
+    expected_models = {"model_a": "qwen3:4b", "model_b": "deepseek-flash"}
+    assert all(status == 201 and model == expected_models[dataset] for status, model, dataset in results.values())
 
 
 def test_invalid_native_payload_returns_422(tmp_path):

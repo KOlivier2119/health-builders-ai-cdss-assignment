@@ -23,23 +23,12 @@ from cdss.adapters.fhir import adapt_fhir
 from cdss.adapters.native import adapt_native
 from cdss.analysis import AnalysisOutcome, analyze_encounter
 from cdss.models import AdaptedEncounter
+from cdss.profiles import PROFILE_DATASETS, PROFILE_DESCRIPTIONS
 from cdss.providers.replay import ReplayProvider
 from cdss.renderers.native import render_native
 from cdss.storage import AnalysisStore
 
 
-PROFILE_DATASETS = {
-    "chart_open": "model_a",
-    "encounter_save": "model_b",
-    "cheap": "model_a",
-    "accurate": "model_b",
-}
-PROFILE_DESCRIPTIONS = {
-    "chart_open": "Clinician opens the chart",
-    "encounter_save": "Clinician saves the encounter",
-    "cheap": "Batch or offline review",
-    "accurate": "Second opinion",
-}
 KNOWN_EMRS = {"native", "fhir", "cds-hooks"}
 KNOWN_PROFILES = set(PROFILE_DATASETS)
 

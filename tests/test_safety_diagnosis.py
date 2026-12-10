@@ -32,6 +32,15 @@ def test_new_unrecorded_diagnosis_as_fact_is_rejected():
     assert reason == "Output appears to newly confirm a diagnosis not recorded in the encounter"
 
 
+def test_new_diagnosis_under_suggested_investigations_is_rejected():
+    output = make_analysis("Review the record.")
+    output["suggested_investigations"] = ["The patient has diabetes."]
+
+    assert safety_failure(output, {}) == (
+        "Output appears to newly confirm a diagnosis not recorded in the encounter"
+    )
+
+
 def test_negated_diagnosis_claim_is_allowed():
     source_document = {"encounter": {"diagnosis": "Hypertension"}, "patient": {}}
 
